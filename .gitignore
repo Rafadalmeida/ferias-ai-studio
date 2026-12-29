@@ -1,0 +1,27 @@
+# Projetos, registos e configurações locais
+Projetos/
+config.json
+registo_studio.txt
+endereco.txt
+
+# Multimédia e timelines geradas
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.lrv
+*.LRV
+*.wav
+*.WAV
+*.mp3
+*.MP3
+*.fcpxml
+*.drx
+
+# Python & SO
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db

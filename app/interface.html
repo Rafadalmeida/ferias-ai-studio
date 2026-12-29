@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Férias AI Studio</title>
+<style>
+:root{
+  --bg0:#06121f; --bg1:#0a1b2e; --card:rgba(255,255,255,.045); --card2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.09); --txt:#e8f1f8; --mut:#8ea6bb; --dim:#5d7488;
+  --aqua:#3fd5cf; --aqua2:#1aa7c4; --deep:#2b6cb0; --coral:#ff7b6b; --amber:#ffc35c; --ok:#5be39b;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--txt);
+  background:radial-gradient(1200px 700px at 85% -10%,rgba(63,213,207,.13),transparent 60%),
+             radial-gradient(900px 600px at -10% 110%,rgba(43,108,176,.18),transparent 60%),
+             linear-gradient(180deg,var(--bg1),var(--bg0));overflow:hidden;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:250px 1fr;height:100vh}
+/* barra lateral */
+.side{border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:18px;
+  background:linear-gradient(180deg,rgba(6,18,31,.6),rgba(6,18,31,.2));backdrop-filter:blur(8px)}
+.logo{display:flex;align-items:center;gap:11px;padding:0 6px 6px}
+.logo b{font-size:16px;letter-spacing:.2px}
+.logo small{display:block;color:var(--mut);font-size:11.5px;margin-top:1px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;
+  color:var(--mut);transition:.15s}
+.nav button:hover{background:var(--card);color:var(--txt)}
+.nav button.on{background:linear-gradient(90deg,rgba(63,213,207,.16),rgba(63,213,207,.03));color:var(--txt);
+  box-shadow:inset 2px 0 0 var(--aqua)}
+.nav .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;
+  border:1px solid var(--line);flex:none}
+.nav button.on .n{border-color:var(--aqua);color:var(--aqua)}
+.nav button.feito .n{background:var(--aqua);border-color:var(--aqua);color:#04202a}
+.nav .t{display:flex;flex-direction:column;line-height:1.2}
+.nav .t small{font-size:11.5px;color:var(--dim)}
+.side h4{margin:8px 8px 0;font-size:11px;text-transform:uppercase;letter-spacing:.9px;color:var(--dim);font-weight:600}
+.recentes{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0;flex:1}
+.rec{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:10px}
+.rec:hover{background:var(--card)}
+.rec .th{width:46px;height:30px;border-radius:6px;background:#0f2a40 center/cover;flex:none;border:1px solid var(--line)}
+.rec .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+.rec small{display:block;color:var(--dim);font-size:11px}
+.side .rodape{font-size:11px;color:var(--dim);padding:0 8px}
+/* principal */
+.main{display:flex;flex-direction:column;min-width:0;height:100vh}
+.topo{display:flex;align-items:center;justify-content:space-between;padding:18px 32px;border-bottom:1px solid var(--line)}
+.topo h1{margin:0;font-size:21px;font-weight:600;letter-spacing:.1px}
+.topo .sub{color:var(--mut);font-size:13px;margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--card);
+  border:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.pill.run i{background:var(--amber);box-shadow:0 0 0 4px rgba(255,195,92,.15);animation:pulse 1.2s infinite}
+.pill.ok i{background:var(--ok)}
+@keyframes pulse{50%{opacity:.4}}
+.conteudo{flex:1;overflow:auto;padding:26px 32px 60px}
+.sec{display:none;max-width:1180px;animation:fade .25s ease}
+.sec.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1100px){.g3,.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h3{margin:0 0 4px;font-size:15px;font-weight:600}
+.card p.d{margin:0 0 14px;color:var(--mut);font-size:13px;line-height:1.5}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px 28px;
+  background:linear-gradient(120deg,rgba(63,213,207,.14),rgba(43,108,176,.12) 60%,rgba(255,255,255,.03));}
+.hero h2{margin:0 0 6px;font-size:22px}
+.hero p{margin:0;color:var(--mut);max-width:560px;line-height:1.55}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card2);cursor:pointer;transition:.15s;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.1)}
+.btn.p{background:linear-gradient(135deg,var(--aqua),var(--aqua2));color:#03222b;border:0;font-weight:600;
+  box-shadow:0 6px 22px -8px rgba(63,213,207,.6)}
+.btn.p:hover{filter:brightness(1.07)}
+.btn.lg{padding:13px 22px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.s{padding:7px 11px;font-size:12.5px}
+.linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.esp{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{padding:5px 10px;border-radius:8px;background:var(--card2);border:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.chip b{color:var(--txt);font-weight:600}
+.tabela{width:100%;border-collapse:collapse;font-size:13px}
+.tabela th{text-align:left;color:var(--dim);font-weight:500;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;
+  padding:8px 10px;border-bottom:1px solid var(--line)}
+.tabela td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.04)}
+.tag{font-size:11px;padding:2px 7px;border-radius:6px;background:rgba(63,213,207,.12);color:var(--aqua)}
+.tag.c{background:rgba(255,123,107,.12);color:var(--coral)}
+.tag.m{background:rgba(255,255,255,.06);color:var(--mut)}
+label.f{display:block;font-size:12.5px;color:var(--mut);margin-bottom:6px}
+input[type=text]{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.2);outline:none}
+input[type=text]:focus{border-color:var(--aqua)}
+select{padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:#0c2033}
+.campo{margin-bottom:16px}
+.campo .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.campo .top span{font-size:13px}
+.campo .top em{font-style:normal;color:var(--aqua);font-weight:600;font-size:12.5px;font-variant-numeric:tabular-nums}
+.campo small{display:block;color:var(--dim);font-size:11.5px;margin-top:4px;line-height:1.4}
+input[type=range]{width:100%;accent-color:var(--aqua)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;cursor:pointer}
+.sw span{font-size:13px}.sw small{display:block;color:var(--dim);font-size:11.5px}
+.sw input{appearance:none;width:38px;height:22px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;
+  cursor:pointer;transition:.2s;flex:none}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked{background:var(--aqua)}
+.sw input:checked::after{left:19px}
+.seg{display:inline-flex;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:11px;padding:3px}
+.seg button{all:unset;cursor:pointer;padding:8px 14px;border-radius:8px;font-size:13px;color:var(--mut)}
+.seg button.on{background:var(--card2);color:var(--txt);box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
+.prog{margin-top:6px}
+.barra{height:8px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--aqua2),var(--aqua));border-radius:999px;transition:width .5s}
+.etapa{display:flex;justify-content:space-between;margin:10px 0 0;font-size:13px;color:var(--mut)}
+.log{margin-top:12px;max-height:220px;overflow:auto;background:rgba(0,0,0,.3);border-radius:10px;padding:10px 12px;
+  font-family:Consolas,"Cascadia Mono",monospace;font-size:11.5px;color:#9fb6c9;white-space:pre-wrap;display:none}
+.log.on{display:block}
+.stat{padding:16px 18px}
+.stat .v{font-size:26px;font-weight:650;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.stat .l{color:var(--mut);font-size:12.5px;margin-top:2px}
+.stat .v small{font-size:13px;color:var(--mut);font-weight:500}
+.tl{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.tlr{display:grid;grid-template-columns:120px 1fr 64px;gap:12px;align-items:center;font-size:12px}
+.tlr .nm{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlr .dd{color:var(--dim);text-align:right;font-variant-numeric:tabular-nums}
+.trilho{position:relative;height:16px;border-radius:5px;background:rgba(255,123,107,.22);overflow:hidden}
+.trilho .k{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#43d9d2,#1ba5c0);border-radius:3px}
+.trilho .h{position:absolute;top:-2px;width:3px;bottom:-2px;background:var(--amber);border-radius:2px}
+.legenda{display:flex;gap:16px;color:var(--mut);font-size:12px;margin-top:12px}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.mot{display:flex;flex-direction:column;gap:10px}
+.mot .r{display:grid;grid-template-columns:130px 1fr 60px;gap:10px;align-items:center;font-size:12.5px}
+.mot .b{height:9px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.mot .b i{display:block;height:100%;background:var(--coral);border-radius:999px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.gal figure{margin:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#0b1f31;cursor:pointer;position:relative}
+.gal img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;transition:.25s}
+.gal figure:hover img{transform:scale(1.04)}
+.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 7px;font-size:11.5px;
+  background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.passos{counter-reset:p;display:flex;flex-direction:column;gap:12px}
+.passo{display:grid;grid-template-columns:36px 1fr auto;gap:14px;align-items:center;padding:16px 18px}
+.passo::before{counter-increment:p;content:counter(p);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(63,213,207,.14);color:var(--aqua);font-weight:650}
+.passo h4{margin:0 0 3px;font-size:14px}
+.passo p{margin:0;color:var(--mut);font-size:12.8px;line-height:1.5}
+kbd{font-family:inherit;font-size:11.5px;padding:1px 6px;border-radius:5px;border:1px solid var(--line);background:rgba(255,255,255,.06)}
+code{font-family:Consolas,monospace;font-size:12px;color:#bfe9ef}
+.vazio{padding:40px;text-align:center;color:var(--mut)}
+.vazio b{display:block;color:var(--txt);font-size:15px;margin-bottom:4px}
+textarea{width:100%;min-height:200px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);padding:12px;
+  resize:vertical;font-family:Consolas,monospace;font-size:12.5px;line-height:1.6;outline:none}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#12324a;border:1px solid rgba(63,213,207,.4);
+  padding:12px 18px;border-radius:12px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 10px 40px rgba(0,0,0,.4);max-width:640px}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.musl{display:flex;height:34px;border-radius:8px;overflow:hidden;gap:2px;margin-top:8px}
+.musl div{background:linear-gradient(180deg,rgba(43,108,176,.7),rgba(43,108,176,.45));font-size:11px;padding:4px 7px;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:flex;align-items:center}
+.musl div.cena{box-shadow:inset -3px 0 0 var(--amber)}
+.dica{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;line-height:1.5}
+.dica:last-child{border:0}
+.dica .ic{width:28px;height:28px;border-radius:8px;background:rgba(63,213,207,.12);display:grid;place-items:center;flex:none;color:var(--aqua)}
+.dica p{margin:0;color:var(--mut)}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+@media(max-width:1100px){.cols{grid-template-columns:1fr}}
+.oculto{display:none!important}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo">
+      <svg width="34" height="34" viewBox="0 0 34 34"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#3fd5cf"/><stop offset="1" stop-color="#2b6cb0"/></linearGradient></defs>
+        <rect width="34" height="34" rx="10" fill="url(#lg)"/>
+        <path d="M7 20c3-3 6-3 9 0s6 3 11 0" stroke="#04202a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle cx="21" cy="11" r="2.4" fill="#04202a"/><circle cx="25.5" cy="7.8" r="1.4" fill="#04202a"/></svg>
+      <div><b>Férias AI Studio</b><small>Férias → DaVinci Resolve</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-s="projeto" class="on"><span class="n">1</span><span class="t">Projeto<small>clips das férias</small></span></button>
+      <button data-s="montagem"><span class="n">2</span><span class="t">Montagem<small>cortes, cor, luz, resumo</small></span></button>
+      <button data-s="resolve"><span class="n">3</span><span class="t">Resolve<small>importar e aplicar cor</small></span></button>
+      <button data-s="som"><span class="n">4</span><span class="t">Som<small>vozes, música, volume</small></span></button>
+      <button data-s="publicar"><span class="n">5</span><span class="t">Publicar<small>capítulos, miniatura, export</small></span></button>
+    </nav>
+    <h4>Projetos recentes</h4>
+    <div class="recentes" id="recentes"></div>
+    <div class="rodape">Os ficheiros originais nunca são alterados.</div>
+  </aside>
+
+  <main class="main">
+    <header class="topo">
+      <div><h1 id="titulo">Novas férias</h1><div class="sub" id="subtitulo">Escolhe a pasta com os clips das férias para começar</div></div>
+      <div class="linha"><span class="pill" id="pill"><i></i><span>Pronto</span></span></div>
+    </header>
+    <div class="conteudo">
+
+      <!-- 1 PROJETO -->
+      <section class="sec on" id="s-projeto">
+        <div class="card hero">
+          <div><h2>Das férias ao filme de recordação</h2>
+            <p>O Studio separa os planos de terra, superfície e debaixo de água, corta as partes mortas, escolhe o melhor
+              para a duração que quiseres, corrige a cor de cada plano, faz um resumo na batida da música e trata o som
+              (vozes em primeiro plano) — tu só revês no DaVinci Resolve.</p></div>
+          <button class="btn p lg" onclick="escolherClips()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/></svg>
+            Escolher pasta dos clips</button>
+        </div>
+        <div id="clipsBox" class="oculto" style="margin-top:16px">
+          <div class="grid g2">
+            <div class="card">
+              <h3>Nome do projeto</h3><p class="d">Usado nas pastas e na timeline do Resolve.</p>
+              <input type="text" id="nomeProj">
+              <div class="chips" id="chipsClips"></div>
+              <div class="linha"><button class="btn p" onclick="ir('montagem')">Continuar para a montagem →</button></div>
+            </div>
+            <div class="card"><h3>Dicas para a pasta</h3>
+              <div class="dica"><div class="ic">⚡</div><p>Copia também os ficheiros <b>.LRV</b> do cartão — a análise fica muito mais rápida. Os <b>.THM</b> não interessam.</p></div>
+              <div class="dica"><div class="ic">🧭</div><p>Clips com <b>giroscópio</b> (GoPro HERO5+) permitem distinguir melhor um abanão de um pan suave.</p></div>
+              <div class="dica"><div class="ic">▯</div><p>Os clips gravados <b>na vertical</b> ficam de fora da montagem.</p></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px"><h3>Clips encontrados</h3>
+            <table class="tabela"><thead><tr><th>Clip</th><th>Dia</th><th>Gravado</th><th>Duração</th><th>Formato</th><th>Extras</th></tr></thead>
+              <tbody id="tabClips"></tbody></table></div>
+        </div>
+        <div id="semClips" class="card vazio" style="margin-top:16px"><b>Ainda sem clips</b>Escolhe a pasta ou abre um projeto recente na barra lateral.</div>
+      </section>
+
+      <!-- 2 MONTAGEM -->
+      <section class="sec" id="s-montagem">
+        <div class="cols">
+          <div class="card">
+            <h3>Duração do filme</h3><p class="d">O filme completo fica com esta duração: primeiro sai o que está mau, depois o menos interessante, sempre com todos os dias representados.</p>
+            <div id="ajFilme"></div>
+            <div class="linha" style="margin-top:14px"><h3 style="margin:0">Estilo de corte</h3><span class="esp"></span>
+              <div class="seg" id="preset"><button data-p="suave">Suave</button><button data-p="normal" class="on">Equilibrado</button><button data-p="forte">Agressivo</button></div></div>
+            <p class="d" style="margin-top:8px">Suave mantém quase tudo; Agressivo deixa só o melhor.</p>
+            <div id="ajCortes"></div>
+          </div>
+          <div class="card"><h3>Cor e luz</h3><p class="d">Uma correção por trecho: debaixo de água pelo motor de mergulho, em terra e à superfície uma correção neutra.</p>
+            <div id="ajCor"></div>
+            <h3 style="margin-top:6px">Resumo curto</h3><p class="d">Vídeo de 3–5 min com os melhores planos de todos os dias, cortados na batida.</p>
+            <div id="ajResumo"></div>
+            <h3 style="margin-top:6px">Pasta das músicas</h3><p class="d" id="musInfoM"></p>
+            <div class="linha"><button class="btn s" onclick="mudarMusica()">Escolher pasta das músicas…</button>
+              <button class="btn s" onclick="abrirCaminho(estado.config.pasta_musica)">Abrir pasta</button></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="linha">
+            <div><h3>Montar</h3><p class="d" style="margin:0" id="montInfo">Escolhe primeiro os clips no passo 1.</p></div>
+            <span class="esp"></span>
+            <button class="btn p lg" id="btnMontar" onclick="montar()" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Iniciar montagem</button>
+          </div>
+          <div class="prog oculto" id="progM"><div class="barra"><i></i></div>
+            <div class="etapa"><span class="et"></span><span class="pc"></span></div>
+            <div class="linha" style="margin-top:8px"><button class="btn s" onclick="toggleLog('logM')">Mostrar detalhes</button></div>
+            <div class="log" id="logM"></div></div>
+        </div>
+        <div id="resM" class="oculto" style="margin-top:16px"></div>
+      </section>
+
+      <!-- 3 RESOLVE -->
+      <section class="sec" id="s-resolve">
+        <div id="resolveVazio" class="card vazio"><b>Primeiro faz a montagem</b>Depois aparecem aqui os passos para o Resolve.</div>
+        <div id="resolveBox" class="oculto">
+          <div class="passos">
+            <div class="card passo"><div><h4>Importar a timeline</h4>
+              <p>No Resolve: <b>File → Import → Timeline…</b> e escolhe o <b>filme</b> abaixo. Deixa marcado <i>Automatically import source clips</i>.
+                Se der erro por causa das transições, usa a versão sem dissolves.</p>
+              <p style="margin-top:6px"><code id="pTimeline"></code></p></div>
+              <div class="linha"><button class="btn s" onclick="copiar(pTimelineTxt,'Caminho copiado — cola-o na janela de importação')">Copiar caminho</button>
+                <button class="btn s" onclick="abrir('montagem')">Abrir pasta</button></div></div>
+            <div class="card passo"><div><h4>Aplicar cor e luz</h4>
+              <p>Com a timeline ativa, abre a Console (<kbd>Workspace → Console</kbd> ou <kbd>F6</kbd>, separador <b>Lua</b>),
+                cola com <kbd>Ctrl</kbd>+<kbd>V</kbd> e carrega <kbd>Enter</kbd>. Cada trecho fica com a versão local <b>FeriasAI_Auto</b>.</p></div>
+              <button class="btn p" onclick="copiarLua()">Copiar comando de cor</button></div>
+            <div class="card passo" id="passoResumo"><div><h4>Resumo curto (opcional)</h4>
+              <p>Importa também a timeline do resumo — já traz a música na faixa A2, com os cortes na batida. Depois cola outra vez o comando de cor com o resumo ativo. Silencia a A1 para ficar só a música.</p>
+              <p style="margin-top:6px"><code id="pResumo"></code></p></div>
+              <button class="btn s" onclick="copiar(pResumoTxt,'Caminho do resumo copiado')">Copiar caminho</button></div>
+            <div class="card passo"><div><h4>Revê e exporta o som</h4>
+              <p>Ajusta o que quiseres. Depois <b>Deliver → Custom Export</b>: desmarca <i>Export Video</i>, áudio <b>Linear PCM</b>, e guarda na pasta de som do projeto. Segue para o passo 4.</p>
+              <p style="margin-top:6px"><code id="pSom"></code></p></div>
+              <div class="linha"><button class="btn s" onclick="copiar(pSomTxt,'Pasta do som copiada')">Copiar pasta</button>
+                <button class="btn s" onclick="ir('som')">Ir para o Som →</button></div></div>
+          </div>
+          <div class="card" style="margin-top:16px"><h3>Luz editável no nó 2 (opcional)</h3>
+            <p class="d" id="modeloTxt"></p>
+            <div class="dica"><div class="ic">1</div><p>Página <b>Color</b>: clique direito nos nós → <i>Reset All Grades and Nodes</i>; cria 3 nós em série com <kbd>Alt</kbd>+<kbd>S</kbd> (1 cor, 2 luz, 3 detalhe — no 3 podes pôr <b>Midtone Detail</b> ≈ +20 para tirar névoa).</p></div>
+            <div class="dica"><div class="ic">2</div><p>Clique direito no visor → <b>Grab Still</b>; na Gallery, clique direito na still → <b>Export</b> → guarda como <code>FeriasAI_modelo.drx</code> no caminho abaixo, e volta a montar.</p></div>
+            <p style="margin:8px 0 0"><code id="pModelo"></code></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 SOM -->
+      <section class="sec" id="s-som">
+        <div id="somVazio" class="card vazio"><b>Primeiro faz a montagem</b>O som usa o mapa de terra / água da montagem: em terra a música fica baixa e baixa mais quando o som natural sobe.</div>
+        <div id="somBox" class="oculto">
+          <div class="cols">
+            <div class="card"><h3>Som exportado do Resolve</h3>
+              <p class="d">Exporta só o áudio para a pasta de som do projeto — o Studio deteta o ficheiro mais recente.</p>
+              <div class="chips" id="somEntrada"></div>
+              <div class="linha" style="margin:10px 0"><span class="d" style="margin:0">Exportei a timeline</span>
+                <div class="seg" id="variante"><button data-v="com_dissolves" class="on">com dissolves</button><button data-v="sem_dissolves">sem dissolves</button></div></div>
+              <div id="somAviso"></div>
+              <div class="linha"><button class="btn s" onclick="abrir('som')">Abrir pasta do som</button>
+                <button class="btn s" onclick="escolherAudio()">Escolher outro ficheiro…</button>
+                <button class="btn s" onclick="carregarProjeto(estadoProj.nome)">Atualizar</button></div>
+              <h3 style="margin-top:20px">Música</h3>
+              <p class="d" id="musInfo"></p>
+              <div class="linha" style="margin-bottom:14px"><button class="btn s" onclick="mudarMusica()">Mudar pasta de música…</button>
+                <button class="btn s" onclick="abrirCaminho(estado.config.pasta_musica)">Abrir pasta</button></div>
+              <div id="ajMusica"></div>
+            </div>
+            <div class="card"><h3>Tratamento</h3><p class="d">Em terra: vozes e ambiente com música baixa por baixo. Debaixo de água: respiração e bolhas suavizadas e música mais presente.</p>
+              <div id="ajSom"></div></div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <div class="linha"><div><h3>Tratar o som</h3><p class="d" style="margin:0">Cria o ficheiro <b>_relax.wav</b> para pôr na faixa A2 (silencia a A1).</p></div>
+              <span class="esp"></span><button class="btn p lg" id="btnSom" onclick="tratarSom()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Tratar som</button></div>
+            <div class="prog oculto" id="progS"><div class="barra"><i></i></div>
+              <div class="etapa"><span class="et"></span><span class="pc"></span></div>
+              <div class="linha" style="margin-top:8px"><button class="btn s" onclick="toggleLog('logS')">Mostrar detalhes</button></div>
+              <div class="log" id="logS"></div></div>
+          </div>
+          <div id="resS" class="oculto" style="margin-top:16px"></div>
+        </div>
+      </section>
+
+      <!-- 5 PUBLICAR -->
+      <section class="sec" id="s-publicar">
+        <div id="pubVazio" class="card vazio"><b>Primeiro faz a montagem</b></div>
+        <div id="pubBox" class="oculto">
+          <div class="cols">
+            <div class="card"><div class="linha"><h3 style="margin:0">Capítulos do YouTube</h3><span class="esp"></span>
+              <button class="btn s" onclick="copiar(document.getElementById('caps').value,'Capítulos copiados — cola na descrição do YouTube')">Copiar</button></div>
+              <p class="d" style="margin-top:6px">Gerados a partir da montagem. Revê os nomes; se mexeres muito na montagem, os tempos mudam.</p>
+              <textarea id="caps"></textarea></div>
+            <div class="card"><h3>Exportar do Resolve</h3><p class="d">Página <b>Deliver</b>. Valores de referência:</p>
+              <table class="tabela"><thead><tr><th>Destino</th><th>Formato</th><th>Débito</th></tr></thead><tbody>
+                <tr><td>YouTube 4K</td><td>3840×2160, H.264/H.265</td><td>40–60 Mbps</td></tr>
+                <tr><td>YouTube 1080p</td><td>1920×1080, H.264</td><td>12–16 Mbps</td></tr>
+                <tr><td>Reels / Shorts</td><td>1080×1920 (resumo, sujeito ao centro)</td><td>15–20 Mbps</td></tr>
+                <tr><td>Arquivo</td><td>Timeline sem cor (master)</td><td>para regradar mais tarde</td></tr>
+              </tbody></table>
+              <div class="dica" style="margin-top:8px"><div class="ic">♫</div><p>Usa só música com licença (ex. <b>Biblioteca de áudio do YouTube</b>) para evitar bloqueios.</p></div>
+              <div class="dica"><div class="ic">⏱</div><p>Muita gente vê só 2–3 minutos online: partilha o <b>resumo</b>; o filme completo, com capítulos por dia, é para rever com calma.</p></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px"><div class="linha"><h3 style="margin:0">Miniaturas (melhores momentos)</h3><span class="esp"></span>
+            <button class="btn s" onclick="abrirMinis()">Abrir pasta</button></div>
+            <p class="d" style="margin-top:6px">Frames em alta resolução dos destaques — boas candidatas a miniatura do YouTube.</p>
+            <div class="gal" id="galPub"></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let estado={config:{},projetos:[],musicas:[]}, clipsInfo=null, estadoProj={nome:null}, polling=null, audioEscolhido=null;
+let pTimelineTxt='', pResumoTxt='', pSomTxt='';
+
+/* ── ajustes ─────────────────────────────────────────────── */
+const AJ={
+  filme:[
+    {k:'DURACAO_FILME_MIN',t:'Duração do filme completo',min:0,max:90,st:5,v:30,f:v=>v==0?'sem limite':v+' min',d:'Sem limite = só tira o que está mau (tremido, repetido, vazio).'},
+  ],
+  cortes:[
+    {k:'ABANAO_LIMIAR',t:'Tolerância a abanões',min:.15,max:.6,st:.01,v:.25,f:v=>v<.22?'corta muito':v<.32?'normal':v<.45?'tolerante':'muito tolerante',d:'Mais alto = só corta abanões fortes. Pans suaves nunca são cortados.'},
+    {k:'MIN_MORTO_MEIO_S',t:'Parte má mínima a meio do clip',min:3,max:20,st:1,v:8,f:v=>v+' s',d:'Partes más mais curtas que isto ficam (evita saltos).'},
+    {k:'MAX_CORTE_CLIP',t:'Corte máximo por clip',min:.2,max:.9,st:.05,v:.5,f:v=>Math.round(v*100)+'%',d:'Escuro e pontas dos clips não contam para o limite.'},
+    {k:'DISSOLVE_S',t:'Dissolve nos saltos',min:0,max:1.5,st:.1,v:.5,f:v=>v==0?'sem dissolve':v.toFixed(1)+' s'},
+    {k:'USAR_GIROSCOPIO',t:'Confirmar abanões com o giroscópio',b:true,v:true},
+  ],
+  cor:[
+    {k:'AGUA_CIANO_PARA_AZUL',t:'Água ciano → azul',min:0,max:1,st:.05,v:.5,f:v=>Math.round(v*100)+'%',d:'Curva de matiz: tira o tom esverdeado da água.'},
+    {k:'AGUA_CIANO_PARA_AZUL_SUPERFICIE',t:'Água ciano → azul nos planos de superfície',min:0,max:1,st:.05,v:0,f:v=>v==0?'desligado':Math.round(v*100)+'%',d:'Praia, barco, piscina. Desligado por omissão.'},
+    {k:'SUAVIZAR_COR',t:'Coerência entre planos',min:0,max:1,st:.05,v:.5,f:v=>Math.round(v*100)+'%',d:'Mais alto = cor e luz mais parecidas entre planos seguidos.'},
+    {k:'LUZ_ALVO',t:'Luminosidade',min:.3,max:.55,st:.01,v:.42,f:v=>v<.38?'mais escuro':v>.46?'mais claro':'normal'},
+    {k:'CORRIGIR_LUZ',t:'Corrigir exposição, contraste e saturação',b:true,v:true},
+  ],
+  resumo:[
+    {k:'FAZER_RESUMO',t:'Criar resumo curto',b:true,v:true},
+    {k:'RESUMO_S',t:'Duração do resumo',min:45,max:300,st:15,v:240,f:v=>Math.floor(v/60)+':'+String(v%60).padStart(2,'0')+' min'},
+  ],
+  musica:[
+    {k:'MUSICA_MODO',t:'Escolha da música',sel:[['calma','Automático (calma na água, energia média em terra)'],['todas','Todas, por ordem']],v:'calma'},
+    {k:'MUSICA_TROCAR_NAS_CENAS',t:'Trocar de música nas mudanças de cena',b:true,v:true},
+    {k:'sem_musica',t:'Sem música (só som natural)',b:true,v:false},
+    {k:'MUSICA_ABAIXO_TERRA_LU',t:'Música em terra (abaixo das vozes)',min:8,max:30,st:1,v:18,f:v=>v+' LU',d:'Maior = música mais discreta por baixo das conversas.'},
+    {k:'DUCKING_DB',t:'Baixar ainda mais quando o som natural sobe (vozes, risos)',min:0,max:15,st:1,v:6,f:v=>v==0?'desligado':v+' dB'},
+    {k:'MUSICA_ABAIXO_SUB_LU',t:'Música debaixo de água',min:3,max:18,st:1,v:9,f:v=>v+' LU',d:'Menor = música mais alta.'},
+  ],
+  som:[
+    {k:'VOLUME_FINAL_LUFS',t:'Volume final',min:-20,max:-13,st:.5,v:-16,f:v=>v+' LUFS',d:'-14 = alto (padrão YouTube); -18 = mais calmo.'},
+    {k:'MAX_REDUCAO_RESPIRACAO_DB',t:'Suavizar respiração',min:0,max:15,st:1,v:9,f:v=>v==0?'desligado':'até '+v+' dB'},
+    {k:'COMPRESSOR_RATIO',t:'Compressão das rajadas de bolhas',min:1,max:5,st:.5,v:2.5,f:v=>v==1?'desligada':v+':1'},
+    {k:'SUAVIZAR_AGUDOS_DB',t:'Suavizar agudos / chiado',min:-10,max:0,st:1,v:-4,f:v=>v==0?'desligado':v+' dB'},
+  ]};
+const PRESETS={suave:{ABANAO_LIMIAR:.4,MIN_MORTO_MEIO_S:14,MAX_CORTE_CLIP:.3},normal:{ABANAO_LIMIAR:.25,MIN_MORTO_MEIO_S:8,MAX_CORTE_CLIP:.5},
+  forte:{ABANAO_LIMIAR:.18,MIN_MORTO_MEIO_S:5,MAX_CORTE_CLIP:.7}};
+const val={};
+const COR_CLASSE={terra:'#c9a227',superficie:'#3fa7d6',subaquatico:'#1f4e8c'};
+const NOME_CLASSE={terra:'terra',superficie:'superfície',subaquatico:'debaixo de água'};
+const SEL_CSS='background:repeating-linear-gradient(135deg,rgba(255,255,255,.28) 0 3px,transparent 3px 7px)';
+let variante='com_dissolves';
+function desenharAjustes(id,lista){
+  const el=$('#'+id); el.innerHTML='';
+  for(const a of lista){
+    if(!(a.k in val)) val[a.k]=a.v;
+    const w=document.createElement('div');
+    if(a.b){w.innerHTML=`<label class="sw"><span>${a.t}${a.d?`<small>${a.d}</small>`:''}</span><input type="checkbox" ${val[a.k]?'checked':''}></label>`;
+      w.querySelector('input').onchange=e=>{val[a.k]=e.target.checked};}
+    else if(a.sel){w.className='campo';w.innerHTML=`<div class="top"><span>${a.t}</span></div><select>${a.sel.map(o=>`<option value="${o[0]}" ${val[a.k]==o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`;
+      w.querySelector('select').onchange=e=>{val[a.k]=e.target.value};}
+    else{w.className='campo';w.innerHTML=`<div class="top"><span>${a.t}</span><em></em></div><input type="range" min="${a.min}" max="${a.max}" step="${a.st}" value="${val[a.k]}">${a.d?`<small>${a.d}</small>`:''}`;
+      const em=w.querySelector('em'), r=w.querySelector('input'); const up=()=>{val[a.k]=parseFloat(r.value);em.textContent=a.f(val[a.k])};
+      r.oninput=up; up();}
+    el.appendChild(w);
+  }
+}
+function desenharTodos(){desenharAjustes('ajFilme',AJ.filme);desenharAjustes('ajCortes',AJ.cortes);desenharAjustes('ajCor',AJ.cor);desenharAjustes('ajResumo',AJ.resumo);
+  desenharAjustes('ajMusica',AJ.musica);desenharAjustes('ajSom',AJ.som);}
+$$('#preset button').forEach(b=>b.onclick=()=>{$$('#preset button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  Object.assign(val,PRESETS[b.dataset.p]);desenharAjustes('ajCortes',AJ.cortes)});
+
+/* ── utilitários ─────────────────────────────────────────── */
+const api=async(u,d)=>{const r=await fetch(u,d===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+  const j=await r.json().catch(()=>({erro:'resposta inválida'})); if(!r.ok&&!j.erro) j.erro='erro '+r.status; return j;};
+const fmt=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,ss=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(ss).padStart(2,'0')};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),3200)}
+async function copiar(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Copiado')}catch(e){toast('Não consegui copiar automaticamente')}}
+function ir(s){$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.s==s));$$('.sec').forEach(x=>x.classList.toggle('on',x.id=='s-'+s));}
+$$('#nav button').forEach(b=>b.onclick=()=>ir(b.dataset.s));
+function toggleLog(id){const l=$('#'+id);l.classList.toggle('on');l.scrollTop=l.scrollHeight}
+const abrir=sub=>api('/api/abrir',{projeto:estadoProj.nome,sub});
+const abrirCaminho=c=>api('/api/abrir',{caminho:c});
+function abrirMinis(){const m=estadoProj.montagem;if(m)api('/api/abrir',{projeto:estadoProj.nome,sub:'montagem',ficheiro:m.miniaturas.pasta})}
+function pill(txt,cls){const p=$('#pill');p.className='pill '+(cls||'');p.querySelector('span').textContent=txt}
+
+/* ── estado ──────────────────────────────────────────────── */
+async function carregarEstado(){
+  estado=await api('/api/estado');
+  const r=$('#recentes'); r.innerHTML='';
+  if(!estado.projetos.length) r.innerHTML='<div style="color:var(--dim);font-size:12px;padding:6px 8px">Nenhum ainda</div>';
+  for(const p of estado.projetos){
+    const b=document.createElement('button');b.className='rec';
+    const capa=p.capa?`background-image:url('/f/${encodeURIComponent(p.nome)}/montagem/${encodeURIComponent(p.pasta_minis)}/${encodeURIComponent(p.capa)}')`:'';
+    b.innerHTML=`<span class="th" style="${capa}"></span><span><span class="nm">${esc(p.nome)}</span><small>${p.montado?fmt(p.dur_final)+' min · '+(p.som?'com som':'sem som'):'por montar'}</small></span>`;
+    b.onclick=()=>carregarProjeto(p.nome,true); r.appendChild(b);
+  }
+  $('#pModelo').textContent=estado.config.modelo_drx;
+  $('#modeloTxt').innerHTML=estado.modelo_existe?'<span class="tag">modelo encontrado</span> A luz fica no nó 2, ajustável à mão.'
+    :'Sem modelo, a luz e o contraste vão incluídos na LUT do nó 1 (funciona bem). Com modelo ficam num nó separado, fácil de afinar.';
+  const musTxt=estado.musicas.length?`${estado.musicas.length} faixas em <code>${esc(estado.config.pasta_musica)}</code>`
+    :`<span style="color:var(--amber)">Sem músicas em <code>${esc(estado.config.pasta_musica)}</code> — escolhe a pasta.</span>`;
+  $('#musInfo').innerHTML=musTxt; $('#musInfoM').innerHTML=musTxt+' Usada no resumo e no som do filme; fica guardada para a próxima vez.';
+  if(estado.job&&estado.job.ativo) seguirJob();
+}
+
+async function escolherClips(){
+  pill('À espera da janela…','run');
+  const r=await api('/api/escolher',{tipo:'pasta',titulo:'Pasta com os clips das férias'}); pill('Pronto');
+  if(!r.caminho) return;
+  pill('A ler os clips…','run'); const c=await api('/api/clips',{pasta:r.caminho}); pill('Pronto');
+  if(c.erro||!c.clips.length){toast(c.erro||'Não encontrei vídeos nessa pasta');return;}
+  clipsInfo=c; mostrarClips();
+}
+function mostrarClips(){
+  const c=clipsInfo; $('#clipsBox').classList.remove('oculto'); $('#semClips').classList.add('oculto');
+  $('#nomeProj').value=c.nome; $('#titulo').textContent=c.nome; $('#subtitulo').textContent=c.pasta;
+  const giro=c.clips.filter(x=>x.giro).length;
+  $('#chipsClips').innerHTML=`<span class="chip"><b>${c.clips.length-c.verticais}</b> clips</span><span class="chip"><b>${fmt(c.total)}</b> min</span>
+    <span class="chip"><b>${c.dias}</b> dia(s)</span>${c.verticais?`<span class="chip"><b>${c.verticais}</b> vertical(is) de fora</span>`:''}<span class="chip"><b>${c.lrv}</b> com .LRV</span><span class="chip"><b>${giro}</b> com giroscópio</span>`;
+  const dias=[...new Set(c.clips.filter(x=>!x.vertical).map(x=>x.dia))].sort();
+  $('#tabClips').innerHTML=c.clips.map(x=>`<tr style="${x.vertical?'opacity:.5':''}"><td>${esc(x.nome)}</td><td>${x.vertical?'—':'Dia '+(dias.indexOf(x.dia)+1)}</td><td style="color:var(--mut)">${esc(x.criado)}</td><td>${fmt(x.dur)}</td>
+    <td style="color:var(--mut)">${x.res} · ${x.fps} fps</td><td>${x.vertical?'<span class="tag m">vertical — excluído</span> ':''}${x.lrv?'<span class="tag">LRV</span> ':''}${x.giro?'<span class="tag m">giroscópio</span>':''}</td></tr>`).join('');
+  $('#btnMontar').disabled=false;
+  $("#montInfo").innerHTML=`${c.clips.length-(c.verticais||0)} clips · ${fmt(c.total)} min de vídeo · ${c.lrv?'análise rápida via .LRV':'sem .LRV (análise mais lenta em 4K)'}`;
+}
+
+/* ── montagem ─────────────────────────────────────────────── */
+function ajustesDe(lista){const o={};for(const a of lista) if(a.k!=='sem_musica') o[a.k]=val[a.k];return o}
+async function montar(){
+  if(!clipsInfo) return;
+  const r=await api('/api/montar',{pasta:clipsInfo.pasta,projeto:$('#nomeProj').value||clipsInfo.nome,
+    ajustes:{...ajustesDe(AJ.filme),...ajustesDe(AJ.cortes),...ajustesDe(AJ.cor),...ajustesDe(AJ.resumo)}});
+  if(r.erro){toast(r.erro);return;}
+  estadoProj={nome:r.projeto}; $('#titulo').textContent=r.projeto; $('#resM').classList.add('oculto'); seguirJob();
+}
+function seguirJob(){
+  clearInterval(polling);
+  polling=setInterval(async()=>{
+    const j=await api('/api/job'); const som=j.tipo=='som';
+    const box=som?$('#progS'):$('#progM'), log=som?$('#logS'):$('#logM');
+    box.classList.remove('oculto');
+    box.querySelector('.barra i').style.width=j.progresso+'%';
+    box.querySelector('.et').textContent=j.erro?('⚠ '+j.erro):j.etapa;
+    box.querySelector('.pc').textContent=j.ativo?Math.round(j.progresso)+'% · '+fmt(j.segundos):fmt(j.segundos);
+    const fim=log.scrollTop+log.clientHeight>=log.scrollHeight-5; log.textContent=j.linhas.join('\n'); if(fim) log.scrollTop=log.scrollHeight;
+    (som?$('#btnSom'):$('#btnMontar')).disabled=j.ativo;
+    if(j.ativo){pill(j.etapa||'A trabalhar…','run');return;}
+    clearInterval(polling);
+    if(j.erro){pill('Erro','');toast(j.erro);log.classList.add('on');return;}
+    pill('Concluído','ok'); toast(som?'Som pronto! Importa o _relax.wav na faixa A2.':'Montagem pronta! Segue para o Resolve.');
+    await carregarEstado(); await carregarProjeto(j.projeto);
+  },700);
+}
+
+async function carregarProjeto(nome,irPara){
+  if(!nome) return;
+  const p=await api('/api/projeto/'+encodeURIComponent(nome)); estadoProj=p;
+  $('#titulo').textContent=nome;
+  const m=p.montagem;
+  $('#subtitulo').textContent=m?`Montado em ${m.gerado} · ${m.pasta_clips}`:'Projeto sem montagem';
+  if(m && !clipsInfo){clipsInfo={pasta:m.pasta_clips,nome,clips:m.clips.map(c=>({nome:c.nome,dur:c.dur})),total:m.dur_original};
+    $('#btnMontar').disabled=false;$('#montInfo').textContent=`${m.clips.length} clips · ${fmt(m.dur_original)} min (pasta ${m.pasta_clips})`;$('#nomeProj').value=nome}
+  $$('#nav button').forEach(b=>b.classList.remove('feito'));
+  if(m){$('#nav button[data-s=projeto]').classList.add('feito');$('#nav button[data-s=montagem]').classList.add('feito');}
+  if(p.som) $('#nav button[data-s=som]').classList.add('feito');
+  mostrarMontagem(p); mostrarResolve(p); mostrarSom(p); mostrarPublicar(p);
+  if(irPara) ir(m?'montagem':'projeto');
+}
+const url=(sub,f)=>`/f/${encodeURIComponent(estadoProj.nome)}/${sub}/${f.split('/').map(encodeURIComponent).join('/')}`;
+
+function mostrarMontagem(p){
+  const m=p.montagem, el=$('#resM'); if(!m){el.classList.add('oculto');return;}
+  el.classList.remove('oculto');
+  const pct=Math.round(100*(1-m.dur_final/m.dur_original));
+  const motivos=Object.entries(m.motivos||{}).sort((a,b)=>b[1]-a[1]); const mx=Math.max(1,...motivos.map(x=>x[1]));
+  const destPorClip={}; (m.destaques||[]).forEach(d=>(destPorClip[d.clip]=destPorClip[d.clip]||[]).push(d.t));
+  const trilhos=m.clips.map(c=>c.excluido?`<div class="tlr" style="opacity:.5"><span class="nm" title="${esc(c.nome)}">${esc(c.nome)}</span><div class="trilho" style="background:rgba(255,255,255,.06)"></div><span class="dd">${esc(c.excluido)}</span></div>`:
+    `<div class="tlr"><span class="nm" title="${esc(c.nome)}">${esc(c.nome)}</span><div class="trilho">
+      ${c.trechos.map(t=>`<span class="k" style="left:${100*t.a/c.dur}%;width:${100*(t.b-t.a)/c.dur}%;background:${COR_CLASSE[t.classe]||COR_CLASSE.terra}" title="${fmt(t.a)}–${fmt(t.b)} ${esc(NOME_CLASSE[t.classe]||t.classe)} (${esc(t.razao)}) ${esc(t.luz)}"></span>`).join('')}
+      ${c.cortes.map(t=>`<span style="position:absolute;left:${100*t.a/c.dur}%;width:${100*(t.b-t.a)/c.dur}%;top:0;bottom:0;${t.motivo.startsWith('seleção')?SEL_CSS:'background:rgba(150,150,150,.35)'}" title="${t.motivo.startsWith('seleção')?'fora pela seleção':'cortado'} ${fmt(t.a)}–${fmt(t.b)}: ${esc(t.motivo)}"></span>`).join('')}
+      ${(destPorClip[c.nome]||[]).map(t=>`<span class="h" style="left:${100*t/c.dur}%" title="destaque ${fmt(t)}"></span>`).join('')}
+    </div><span class="dd">${fmt(c.trechos.reduce((s,t)=>s+t.b-t.a,0))}</span></div>`).join('');
+  const r=m.resumo;
+  el.innerHTML=`<div class="grid g4">
+    <div class="card stat"><div class="v">${fmt(m.dur_original)}</div><div class="l">Vídeo original</div></div>
+    <div class="card stat"><div class="v" style="color:var(--aqua)">${fmt(m.dur_final)}</div><div class="l">Montagem</div></div>
+    <div class="card stat"><div class="v">${pct}<small>%</small></div><div class="l">Cortado</div></div>
+    <div class="card stat"><div class="v">${r?fmt(r.dur):'—'}</div><div class="l">Resumo${r&&r.bpm?' · '+r.bpm+' BPM':''}</div></div></div>
+    <div class="cols" style="margin-top:16px">
+      <div class="card"><h3>Linha do tempo por clip</h3><p class="d">Passa o rato para ver o motivo de cada corte e a cor/luz de cada trecho.</p>
+        <div class="tl">${trilhos}</div>
+        <div class="legenda" style="flex-wrap:wrap"><span><i style="background:${COR_CLASSE.terra}"></i>terra</span><span><i style="background:${COR_CLASSE.superficie}"></i>superfície</span><span><i style="background:${COR_CLASSE.subaquatico}"></i>debaixo de água</span><span><i style="background:rgba(150,150,150,.6)"></i>cortado (mau)</span><span><i style="${SEL_CSS}"></i>fora pela seleção</span><span><i style="background:var(--amber)"></i>destaque</span></div></div>
+      <div class="card"><h3>Porque cortou</h3><p class="d">Tempo retirado por motivo. "Seleção" é o que ficou de fora para caber na duração escolhida; o resto é material mau ou repetido.</p>
+        <div class="mot">${motivos.length?motivos.map(([k,v])=>`<div class="r"><span>${esc(k)}</span><div class="b"><i style="width:${100*v/mx}%"></i></div><span style="color:var(--mut);text-align:right">${fmt(v)}</span></div>`).join(''):'<span style="color:var(--mut)">Nada cortado.</span>'}</div>
+        <div class="chips" style="margin-top:16px"><span class="chip">giroscópio em <b>${m.giroscopio}</b>/${m.clips.length} clips</span>
+          <span class="chip">limiar de abanão <b>${(m.limiar_abanao||0).toFixed(2)}</b></span><span class="chip">luz <b>${m.luz_no2?'nó 2':'na LUT'}</b></span></div>
+        ${r?`<h3 style="margin-top:14px">Resumo</h3><p class="d" style="margin:0">${r.planos} planos de ${r.plano_s.toFixed(1)} s${r.musica?` com <b>${esc(r.musica)}</b>`:' (sem música)'}.</p>`:''}
+        <div class="linha" style="margin-top:16px"><button class="btn p" onclick="ir('resolve')">Ir para o Resolve →</button>
+          <button class="btn s" onclick="abrir('montagem')">Abrir pasta</button></div></div></div>
+    <div class="card" style="margin-top:16px"><h3>Melhores momentos</h3><p class="d">Marcadores verdes na timeline.</p>
+      <div class="gal">${(m.miniaturas.destaques||[]).map(d=>`<figure onclick="api('/api/abrir',{projeto:estadoProj.nome,sub:'montagem/${esc(m.miniaturas.pasta)}',ficheiro:'${esc(d.ficheiro)}'})"><img loading="lazy" src="${url('montagem',m.miniaturas.pasta+'/'+d.ficheiro)}"><figcaption>${esc(d.clip)} · ${fmt(d.t)}</figcaption></figure>`).join('')||'<span style="color:var(--mut)">Sem destaques.</span>'}</div></div>`;
+}
+function mostrarResolve(p){
+  const m=p.montagem; $('#resolveVazio').classList.toggle('oculto',!!m); $('#resolveBox').classList.toggle('oculto',!m); if(!m) return;
+  pTimelineTxt=p.pasta_montagem+'\\'+m.ficheiros.filme; $('#pTimeline').textContent=pTimelineTxt;
+  $('#passoResumo').classList.toggle('oculto',!m.resumo);
+  if(m.resumo){pResumoTxt=p.pasta_montagem+'\\'+m.resumo.ficheiro;$('#pResumo').textContent=pResumoTxt}
+  pSomTxt=p.pasta_som; $('#pSom').textContent=pSomTxt;
+}
+async function copiarLua(){
+  const m=estadoProj.montagem; if(!m||!m.ficheiros.cor){toast('Esta montagem não tem cor');return;}
+  const r=await api('/api/texto',{projeto:estadoProj.nome,ficheiro:m.ficheiros.cor});
+  if(r.texto) copiar(r.texto,'Comando copiado — cola na Console do Resolve (F6 → Lua) e carrega Enter');
+}
+
+/* ── som ─────────────────────────────────────────────────── */
+function mostrarSom(p){
+  const m=p.montagem; $('#somVazio').classList.toggle('oculto',!!m); $('#somBox').classList.toggle('oculto',!m); if(!m) return;
+  const ent=audioEscolhido||p.audio_entrada;
+  $('#somEntrada').innerHTML=ent?`<span class="chip">a usar: <b>${esc(ent.split(/[\\/]/).pop())}</b></span>`:
+    `<span class="chip" style="color:var(--amber)">ainda não há som exportado em <b>${esc(p.pasta_som)}</b></span>`;
+  const s=p.som, el=$('#resS');
+  $('#somAviso').innerHTML=s&&s.aviso=='duracao'?`<div class="dica"><div class="ic">⚠</div><p>O áudio exportado não tem a duração da montagem (escolheste a variante certa? mexeste na timeline?). O som foi tratado sem baixar a música nos momentos de som forte.</p></div>`:'';
+  if(!s){el.classList.add('oculto');return;}
+  el.classList.remove('oculto');
+  const mus=s.musicas||[];
+  el.innerHTML=`<div class="grid g4">
+    <div class="card stat"><div class="v">${s.lufs_final}<small> LUFS</small></div><div class="l">Volume final</div></div>
+    <div class="card stat"><div class="v">${s.ganho_db>0?'+':''}${s.ganho_db.toFixed(1)}<small> dB</small></div><div class="l">Ganho aplicado</div></div>
+    <div class="card stat"><div class="v">${s.limitador_pct.toFixed(1)}<small>%</small></div><div class="l">Limitador ativo ${s.limitador_pct<5?'· ótimo':s.limitador_pct<15?'· ok':'· alto'}</div></div>
+    <div class="card stat"><div class="v">${Math.round(s.respiracao_pct)}<small>%</small></div><div class="l">${s.regimes?'Regimes terra/água ativos':'Tempo com respiração suavizada'}</div></div></div>
+    ${mus.length?`<div class="card" style="margin-top:16px"><h3>Música ao longo do vídeo</h3><p class="d">${s.cenas?'As trocas marcadas a amarelo coincidem com mudanças de cena.':'Sem ficheiro de cenas — trocas no fim de cada faixa.'}</p>
+      <div class="musl">${mus.filter(x=>x.ini<s.dur).map(x=>`<div class="${x.cena?'cena':''}" style="flex:${Math.min(x.fim,s.dur)-x.ini}" title="${esc(x.nome)} (${fmt(x.ini)}–${fmt(Math.min(x.fim,s.dur))})">${esc(x.nome.replace(/\.[^.]+$/,''))}</div>`).join('')}</div></div>`:''}
+    <div class="card" style="margin-top:16px"><div class="linha"><div><h3>Pronto: ${esc(s.saida)}</h3>
+      <p class="d" style="margin:0">No Resolve (página <b>Edit</b>): importa este ficheiro, põe-no na faixa <b>A2</b> no início e silencia a <b>A1</b>.</p></div><span class="esp"></span>
+      <button class="btn" onclick="api('/api/abrir',{projeto:estadoProj.nome,sub:'som',ficheiro:'${esc(s.saida)}'})">Mostrar ficheiro</button>
+      <button class="btn p" onclick="ir('publicar')">Publicar →</button></div></div>`;
+}
+async function escolherAudio(){const r=await api('/api/escolher',{tipo:'ficheiro',inicial:estadoProj.pasta_som,titulo:'Som exportado do Resolve'});
+  if(r.caminho){audioEscolhido=r.caminho;mostrarSom(estadoProj)}}
+async function mudarMusica(){const r=await api('/api/escolher',{tipo:'pasta',inicial:estado.config.pasta_musica,titulo:'Pasta de música'});
+  if(r.caminho){await api('/api/config',{pasta_musica:r.caminho});await carregarEstado();toast('Pasta de música atualizada')}}
+async function tratarSom(){
+  if(!estadoProj.nome) return;
+  const r=await api('/api/som',{projeto:estadoProj.nome,ficheiro:audioEscolhido,sem_musica:val.sem_musica,variante,
+    ajustes:{...ajustesDe(AJ.musica),...ajustesDe(AJ.som)}});
+  if(r.erro){toast(r.erro);return;} $('#resS').classList.add('oculto'); seguirJob();
+}
+
+/* ── publicar ────────────────────────────────────────────── */
+function mostrarPublicar(p){
+  const m=p.montagem; $('#pubVazio').classList.toggle('oculto',!!m); $('#pubBox').classList.toggle('oculto',!m); if(!m) return;
+  $('#caps').value=(m.capitulos&&m.capitulos.length)?m.capitulos.join('\n'):'(vídeo curto demais para capítulos do YouTube: são precisos pelo menos 3, com 10 s cada)';
+  $('#galPub').innerHTML=(m.miniaturas.destaques||[]).map(d=>`<figure onclick="api('/api/abrir',{projeto:estadoProj.nome,sub:'montagem/${esc(m.miniaturas.pasta)}',ficheiro:'${esc(d.ficheiro)}'})"><img loading="lazy" src="${url('montagem',m.miniaturas.pasta+'/'+d.ficheiro)}"><figcaption>${esc(d.ficheiro)}</figcaption></figure>`).join('')||'<span style="color:var(--mut)">Sem miniaturas.</span>';
+}
+
+$$('#variante button').forEach(b=>b.onclick=()=>{$$('#variante button').forEach(x=>x.classList.remove('on'));b.classList.add('on');variante=b.dataset.v});
+desenharTodos(); carregarEstado();
+setInterval(()=>fetch('/api/ping').catch(()=>{}),15000);
+</script>
+</body>
+</html>
